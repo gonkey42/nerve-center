@@ -37,8 +37,45 @@ devices =
     device ->
       device
   end)
+  # Tests must never reach a real device. Point every other endpoint at a
+  # closed loopback port (1), so a stray poll fails at once on this Mac.
+  |> Enum.map(fn device ->
+    Map.new(device, fn
+      {:supervisor_bridge_base_url, url} ->
+        {:supervisor_bridge_base_url, url}
+
+      {key, url}
+      when is_binary(url) and
+             key in [
+               :frigate_base_url,
+               :glances_base_url,
+               :home_assistant_base_url,
+               :immich_base_url,
+               :pihole_base_url,
+               :plex_base_url,
+               :unifi_base_url
+             ] ->
+        {key, "http://127.0.0.1:1"}
+
+      {:nut_host, _host} ->
+        {:nut_host, "127.0.0.1"}
+
+      {:nut_port, _port} ->
+        {:nut_port, 1}
+
+      other ->
+        other
+    end)
+  end)
 
 config :nerve_center, :devices, devices
+
+# No device pollers under test. Tests start the runners they need themselves.
+config :nerve_center, :start_device_trees, false
+
+# Every Req request in tests goes through this guard, which refuses any host
+# other than loopback. Tests run their fake servers on 127.0.0.1.
+config :req, :default_options, plugins: [&NerveCenter.TestSupport.NetGuard.attach/1]
 
 config :nerve_center, :paths,
   db: Path.expand("../tmp/test/nerve_center.sqlite3", __DIR__),
