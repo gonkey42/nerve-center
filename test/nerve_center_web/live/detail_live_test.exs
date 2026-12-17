@@ -399,6 +399,10 @@ defmodule NerveCenterWeb.DetailLiveTest do
   end
 
   test "dashboard and source list use friendly source names", %{conn: conn} do
+    # No pollers run under test, so seed the local metrics snapshot the
+    # dashboard line comes from.
+    seed_local_metrics(DateTime.utc_now())
+
     {:ok, _dashboard, dashboard_html} = live(conn, ~p"/")
     {:ok, _sources, sources_html} = live(conn, ~p"/sources")
 
@@ -438,6 +442,22 @@ defmodule NerveCenterWeb.DetailLiveTest do
       metrics: %{},
       data: %{}
     }
+  end
+
+  defp seed_local_metrics(now) do
+    previous = SnapshotStore.snapshot(:hal9000)
+
+    on_exit(fn -> if previous, do: SnapshotStore.put(previous) end)
+
+    SnapshotStore.put(%DeviceSnapshot{
+      device_id: :hal9000,
+      label: "HAL9000",
+      status: :ok,
+      updated_at: now,
+      offline_expected: false,
+      metrics: %{},
+      sources: %{local_metrics: ok_source(:hal9000, :local_metrics, now)}
+    })
   end
 
   defp seed_daisy_supervisor(now, supervisor_data) do

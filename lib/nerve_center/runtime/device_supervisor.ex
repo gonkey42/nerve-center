@@ -11,7 +11,14 @@ defmodule NerveCenter.Runtime.DeviceSupervisor do
 
   @impl true
   def init(_arg) do
-    children = Enum.map(@devices, &device_tree_child/1)
+    # config/test.exs sets this to false so `mix test` never polls real devices.
+    children =
+      if Application.get_env(:nerve_center, :start_device_trees, true) do
+        Enum.map(@devices, &device_tree_child/1)
+      else
+        []
+      end
+
     Supervisor.init(children, strategy: :one_for_one)
   end
 
