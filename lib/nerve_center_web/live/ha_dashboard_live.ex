@@ -167,7 +167,7 @@ defmodule NerveCenterWeb.HADashboardLive do
             <h2 class="text-lg font-semibold text-stone-50">Add Card</h2>
           </div>
           <div class="flex flex-col gap-5 px-6 py-5">
-            <form phx-change="search">
+            <form id="ha-search-form" phx-change="search">
               <label class="text-xs uppercase tracking-[0.22em] text-stone-400" for="ha-search">
                 Entity Search
               </label>
@@ -209,7 +209,12 @@ defmodule NerveCenterWeb.HADashboardLive do
               </p>
             </div>
 
-            <form phx-change="set-add-options" phx-submit="add-card" class="grid gap-4 sm:grid-cols-2">
+            <form
+              id="ha-add-card-form"
+              phx-change="set-add-options"
+              phx-submit="add-card"
+              class="grid gap-4 sm:grid-cols-2"
+            >
               <label class="text-sm text-stone-300 sm:col-span-2">
                 <span class="text-xs uppercase tracking-[0.22em] text-stone-400">Entity ID</span>
                 <input
