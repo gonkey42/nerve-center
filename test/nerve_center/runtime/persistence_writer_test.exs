@@ -21,7 +21,10 @@ defmodule NerveCenter.Runtime.PersistenceWriterTest do
 
   test "sqlite uses wal mode, busy_timeout, and passes integrity_check" do
     assert %{rows: [["wal"]]} = Repo.query!("PRAGMA journal_mode", [])
-    assert %{rows: [[5_000]]} = Repo.query!("PRAGMA busy_timeout", [])
+    # exqlite 0.40+ applies :busy_timeout through its own busy handler
+    # (Exqlite.Sqlite3.set_busy_timeout/2), so PRAGMA busy_timeout reads 0.
+    # Check the value the repo hands to exqlite instead.
+    assert Repo.config()[:busy_timeout] == 5_000
     assert %{rows: [["ok"]]} = Repo.query!("PRAGMA integrity_check", [])
   end
 

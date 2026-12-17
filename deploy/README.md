@@ -1,6 +1,6 @@
 # Building and deploying NerveCenter
 
-NerveCenter runs on the Mac as a Mix release, started by the launch agent `com.claudebot.nerve-center` through `deploy/nervecenter-launch`. These steps were last run on 22 Nov 2026 (Elixir 1.20, Erlang/OTP 29).
+NerveCenter runs on the Mac as a Mix release, started by the launch agent `com.claudebot.nerve-center` through `deploy/nervecenter-launch`. These steps were last run on 17 Dec 2026 (Elixir 1.20.5, Erlang/OTP 29, erts 17.1.3).
 
 All commands run from the repository root of the live checkout, on `main`.
 
@@ -28,10 +28,10 @@ No secrets are needed to build. `config/runtime.exs` is read when the release st
 
 ### If `mix assets.deploy` fails with "exited with 137"
 
-macOS kills the downloaded Tailwind binary when its code signature is invalid. Re-sign it locally (no password needed), then run `mix assets.deploy` again:
+macOS kills the downloaded Tailwind binary when its code signature is invalid. Re-sign it locally (no password needed), then run `mix assets.deploy` again. Since the `tailwind` package 0.5 the file name carries the Tailwind version set in `config/config.exs`:
 
 ```sh
-codesign --force --sign - _build/tailwind-macos-arm64
+codesign --force --sign - _build/tailwind-macos-arm64-*
 ```
 
 Do not skip this. If the asset step fails, `mix release` still succeeds and packs whatever is in `priv/static`, which can be an old stylesheet.
